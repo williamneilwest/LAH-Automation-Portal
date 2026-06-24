@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LAH Automation Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: scripts
+    description: Script catalog management
+  - name: jobs
+    description: Job submission and tracking
+  - name: dashboard
+    description: Dashboard statistics and overview
+  - name: system
+    description: System health and status
+
 paths:
   /healthz:
     get:
@@ -24,13 +33,667 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /scripts:
+    get:
+      operationId: listScripts
+      tags: [scripts]
+      summary: List all scripts
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: isActive
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of scripts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Script"
+    post:
+      operationId: createScript
+      tags: [scripts]
+      summary: Create a new script
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScriptInput"
+      responses:
+        "201":
+          description: Script created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Script"
+
+  /scripts/{id}:
+    get:
+      operationId: getScript
+      tags: [scripts]
+      summary: Get a script by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Script details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScriptDetail"
+        "404":
+          description: Not found
+
+    put:
+      operationId: updateScript
+      tags: [scripts]
+      summary: Update a script
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScriptUpdate"
+      responses:
+        "200":
+          description: Updated script
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Script"
+        "404":
+          description: Not found
+
+    delete:
+      operationId: deleteScript
+      tags: [scripts]
+      summary: Delete (disable) a script
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /scripts/{id}/clone:
+    post:
+      operationId: cloneScript
+      tags: [scripts]
+      summary: Clone a script
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Cloned script
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Script"
+        "404":
+          description: Not found
+
+  /scripts/{id}/variables:
+    get:
+      operationId: listScriptVariables
+      tags: [scripts]
+      summary: List variables for a script
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of script variables
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScriptVariable"
+
+    post:
+      operationId: createScriptVariable
+      tags: [scripts]
+      summary: Create a variable for a script
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScriptVariableInput"
+      responses:
+        "201":
+          description: Created variable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScriptVariable"
+
+  /scripts/variables/{variableId}:
+    delete:
+      operationId: deleteScriptVariable
+      tags: [scripts]
+      summary: Delete a script variable
+      parameters:
+        - name: variableId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List jobs
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: scriptId
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string }
+        - name: to
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+    post:
+      operationId: submitJob
+      tags: [jobs]
+      summary: Submit a new job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Job submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Job detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobDetail"
+        "404":
+          description: Not found
+
+  /jobs/{id}/cancel:
+    post:
+      operationId: cancelJob
+      tags: [jobs]
+      summary: Cancel a pending job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cancelled job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Not found
+        "409":
+          description: Job cannot be cancelled
+
+  /jobs/{id}/results:
+    get:
+      operationId: getJobResults
+      tags: [jobs]
+      summary: Get job results
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Job results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobResult"
+        "404":
+          description: Not found
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-jobs:
+    get:
+      operationId: getRecentJobs
+      tags: [dashboard]
+      summary: Get recent jobs for dashboard
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Recent jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /system/health:
+    get:
+      operationId: getSystemHealth
+      tags: [system]
+      summary: Get system and runner health
+      responses:
+        "200":
+          description: System health info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemHealth"
+
+  /audit-log:
+    get:
+      operationId: listAuditLog
+      tags: [system]
+      summary: Get audit log entries
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string }
+        - name: to
+          in: query
+          schema: { type: string }
+        - name: entityType
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Script:
+      type: object
+      required: [id, name, description, category, scriptBody, tags, isActive, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        scriptBody:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        usageCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ScriptDetail:
+      type: object
+      required: [id, name, description, category, scriptBody, tags, isActive, variables, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        scriptBody:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        usageCount:
+          type: integer
+        variables:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScriptVariable"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ScriptInput:
+      type: object
+      required: [name, description, category, scriptBody]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        category:
+          type: string
+        scriptBody:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+
+    ScriptUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        category:
+          type: string
+        scriptBody:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+
+    ScriptVariable:
+      type: object
+      required: [id, scriptId, variableName, required]
+      properties:
+        id:
+          type: string
+        scriptId:
+          type: string
+        variableName:
+          type: string
+        defaultValue:
+          type: ["string", "null"]
+        required:
+          type: boolean
+
+    ScriptVariableInput:
+      type: object
+      required: [variableName, required]
+      properties:
+        variableName:
+          type: string
+          minLength: 1
+        defaultValue:
+          type: ["string", "null"]
+        required:
+          type: boolean
+
+    Job:
+      type: object
+      required: [id, scriptId, scriptName, submittedBy, status, submittedAt]
+      properties:
+        id:
+          type: string
+        scriptId:
+          type: string
+        scriptName:
+          type: string
+        submittedBy:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Running, Completed, Failed, Cancelled]
+        submittedAt:
+          type: string
+        startedAt:
+          type: ["string", "null"]
+        completedAt:
+          type: ["string", "null"]
+        durationSeconds:
+          type: ["integer", "null"]
+
+    JobDetail:
+      type: object
+      required: [id, scriptId, scriptName, submittedBy, status, submittedAt, parameters]
+      properties:
+        id:
+          type: string
+        scriptId:
+          type: string
+        scriptName:
+          type: string
+        submittedBy:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Running, Completed, Failed, Cancelled]
+        submittedAt:
+          type: string
+        startedAt:
+          type: ["string", "null"]
+        completedAt:
+          type: ["string", "null"]
+        durationSeconds:
+          type: ["integer", "null"]
+        parameters:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobParameter"
+        result:
+          $ref: "#/components/schemas/JobResult"
+
+    JobInput:
+      type: object
+      required: [scriptId, submittedBy, parameters]
+      properties:
+        scriptId:
+          type: string
+        submittedBy:
+          type: string
+        parameters:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobParameterInput"
+
+    JobParameter:
+      type: object
+      required: [id, jobId, parameterName, parameterValue]
+      properties:
+        id:
+          type: string
+        jobId:
+          type: string
+        parameterName:
+          type: string
+        parameterValue:
+          type: string
+
+    JobParameterInput:
+      type: object
+      required: [parameterName, parameterValue]
+      properties:
+        parameterName:
+          type: string
+        parameterValue:
+          type: string
+
+    JobResult:
+      type: object
+      required: [id, jobId, createdAt]
+      properties:
+        id:
+          type: string
+        jobId:
+          type: string
+        output:
+          type: ["string", "null"]
+        errorOutput:
+          type: ["string", "null"]
+        exitCode:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalScripts, pendingJobs, runningJobs, completedToday, failedToday, jobsProcessedToday, averageRuntimeSeconds]
+      properties:
+        totalScripts:
+          type: integer
+        pendingJobs:
+          type: integer
+        runningJobs:
+          type: integer
+        completedToday:
+          type: integer
+        failedToday:
+          type: integer
+        jobsProcessedToday:
+          type: integer
+        averageRuntimeSeconds:
+          type: ["number", "null"]
+
+    SystemHealth:
+      type: object
+      required: [lastRunnerCheckin, jobsProcessedToday, averageRuntimeSeconds, failedJobs]
+      properties:
+        lastRunnerCheckin:
+          type: ["string", "null"]
+        jobsProcessedToday:
+          type: integer
+        averageRuntimeSeconds:
+          type: ["number", "null"]
+        failedJobs:
+          type: integer
+        runnerStatus:
+          type: string
+
+    AuditLogEntry:
+      type: object
+      required: [id, action, entityType, entityId, timestamp]
+      properties:
+        id:
+          type: string
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+        timestamp:
+          type: string
+        details:
+          type: ["string", "null"]

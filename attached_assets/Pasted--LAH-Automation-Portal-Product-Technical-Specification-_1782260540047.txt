@@ -1,0 +1,574 @@
+# LAH Automation Portal - Product & Technical Specification
+
+## Overview
+
+Build a modern internal web application called **LAH Automation Portal**.
+
+The purpose of this application is to provide a centralized control plane for IT automation used by desktop support technicians.
+
+The application itself MUST NOT execute PowerShell.
+
+Instead, it submits jobs to an existing Script Runner service that already executes PowerShell under a privileged account.
+
+The portal serves as:
+
+* Script Catalog
+* Job Submission Interface
+* Result Viewer
+* Automation Dashboard
+* Audit Log
+
+This application is intended for internal use on a trusted network.
+
+Authentication is intentionally deferred to a future version.
+
+Do NOT implement:
+
+* Active Directory authentication
+* OAuth
+* SAML
+* Credential storage
+* WinRM
+* PowerShell remoting
+* Service account management
+
+Focus on job orchestration and visibility.
+
+---
+
+# Technology Stack
+
+Frontend
+
+* React
+* TypeScript
+* Vite
+* TailwindCSS
+* shadcn/ui
+* TanStack Query
+* React Router
+
+Backend
+
+* Node.js
+* Express
+* TypeScript
+
+Database
+
+* PostgreSQL
+
+ORM
+
+* Prisma
+
+Deployment
+
+* Docker
+* Docker Compose
+* Environment variables
+
+---
+
+# Application Layout
+
+Navigation
+
+* Dashboard
+* Scripts
+* AD Tools
+* Jobs
+* History
+* Settings
+
+Use a professional operations-center style interface.
+
+Support:
+
+* Dark mode
+* Responsive layout
+* Search
+* Filtering
+* Tables
+* Detail drawers/modals
+
+---
+
+# Core Architecture
+
+The application does NOT run scripts.
+
+The Script Runner is a separate process.
+
+The runner periodically checks PostgreSQL for jobs.
+
+Workflow:
+
+Technician submits request
+
+↓
+
+Portal inserts Job
+
+↓
+
+Status = Pending
+
+↓
+
+Script Runner discovers job
+
+↓
+
+Runner executes PowerShell
+
+↓
+
+Runner updates status
+
+↓
+
+Runner saves output
+
+↓
+
+Portal displays results
+
+---
+
+# Database Schema
+
+## Scripts
+
+Fields:
+
+* id (UUID)
+* name
+* description
+* category
+* script_body
+* tags (string array)
+* created_at
+* updated_at
+* is_active
+
+Capabilities:
+
+* Create
+* Edit
+* Clone
+* Disable
+* Search
+* Filter
+
+---
+
+## Script Variables
+
+Fields:
+
+* id
+* script_id
+* variable_name
+* default_value
+* required
+
+Examples:
+
+* Username
+* ComputerName
+* PrinterName
+* TicketNumber
+
+---
+
+## Jobs
+
+Fields:
+
+* id
+* script_id
+* submitted_by
+* submitted_at
+* status
+* started_at
+* completed_at
+* duration_seconds
+
+Status Values:
+
+* Pending
+* Running
+* Completed
+* Failed
+* Cancelled
+
+---
+
+## Job Parameters
+
+Fields:
+
+* id
+* job_id
+* parameter_name
+* parameter_value
+
+---
+
+## Job Results
+
+Fields:
+
+* id
+* job_id
+* output
+* error_output
+* exit_code
+* created_at
+
+---
+
+## Audit Log
+
+Fields:
+
+* id
+* action
+* entity_type
+* entity_id
+* timestamp
+* details
+
+Track:
+
+* Script Created
+* Script Edited
+* Script Disabled
+* Job Submitted
+* Job Completed
+* Job Failed
+
+---
+
+# Dashboard
+
+## Statistics Cards
+
+Display:
+
+* Total Scripts
+* Pending Jobs
+* Running Jobs
+* Completed Today
+* Failed Today
+
+---
+
+## Recent Jobs Table
+
+Columns:
+
+* Time
+* Script
+* Status
+* Duration
+
+Status should use color-coded badges.
+
+---
+
+## System Health Widget
+
+Display:
+
+* Last Runner Check-in
+* Jobs Processed Today
+* Average Runtime
+* Failed Jobs
+
+Assume Script Runner periodically updates a heartbeat table.
+
+---
+
+# Script Library
+
+Create a dedicated Scripts page.
+
+Features:
+
+* Search
+* Sort
+* Filter
+* Create
+* Edit
+* Clone
+* Disable
+
+Categories:
+
+* Active Directory
+* Computers
+* Printers
+* Profiles
+* Software
+* Network
+* Reporting
+
+Script Detail View should display:
+
+* Description
+* Variables
+* Script Text
+* Last Updated
+* Usage Count
+
+---
+
+# Job Submission
+
+Selecting a script opens a form.
+
+Generate input fields dynamically from Script Variables.
+
+Example:
+
+Script:
+
+Get AD User Info
+
+Variables:
+
+Username
+
+Form should render:
+
+Username [textbox]
+
+Submit Job
+
+Creates:
+
+* Job record
+* Job Parameters records
+
+Status initially:
+
+Pending
+
+---
+
+# AD Tools Page
+
+Create dedicated operational cards.
+
+## Get AD User Info
+
+Input:
+
+Username
+
+Submits job using script:
+
+Get AD User Info
+
+---
+
+## Get AD Computer Info
+
+Input:
+
+ComputerName
+
+Submits job using script:
+
+Get AD Computer Info
+
+---
+
+## Get Group Membership
+
+Input:
+
+Username
+
+Submits job using script:
+
+Get Group Membership
+
+---
+
+These tools are simply shortcuts to script execution.
+
+No direct AD calls from the portal.
+
+---
+
+# Jobs Page
+
+Primary operations view.
+
+Columns:
+
+* Job ID
+* Script
+* Submitted By
+* Status
+* Start Time
+* Duration
+
+Filters:
+
+* Status
+* Script
+* Date Range
+
+Actions:
+
+* View Details
+* Refresh
+* Cancel Pending Job
+
+---
+
+# Job Details Drawer
+
+Display:
+
+Job Information
+
+Parameters
+
+Execution Timeline
+
+Output
+
+Error Output
+
+Exit Code
+
+Use syntax highlighting for output.
+
+Support copy-to-clipboard.
+
+---
+
+# History Page
+
+Historical execution records.
+
+Features:
+
+* Search
+* Export CSV
+* Date Filters
+
+Display:
+
+* Time
+* Script
+* User
+* Status
+* Runtime
+
+---
+
+# Script Runner Integration
+
+Assume external process already exists.
+
+Portal responsibilities:
+
+Submit Job:
+
+Insert:
+
+Jobs
+
+JobParameters
+
+Read Results:
+
+Jobs
+
+JobResults
+
+Read Heartbeat:
+
+RunnerHeartbeat
+
+No PowerShell execution.
+
+No credentials.
+
+No AD integration.
+
+No WinRM.
+
+No service account logic.
+
+---
+
+# REST API
+
+Scripts
+
+GET /api/scripts
+
+POST /api/scripts
+
+PUT /api/scripts/:id
+
+DELETE /api/scripts/:id
+
+POST /api/scripts/:id/clone
+
+Jobs
+
+GET /api/jobs
+
+GET /api/jobs/:id
+
+POST /api/jobs
+
+POST /api/jobs/:id/cancel
+
+Results
+
+GET /api/jobs/:id/results
+
+Dashboard
+
+GET /api/dashboard/stats
+
+GET /api/dashboard/recent-jobs
+
+Health
+
+GET /api/system/health
+
+---
+
+# Future-Proofing
+
+Design architecture so future versions can support:
+
+* Multiple Script Runners
+* Multiple Sites
+* ServiceNow Integration
+* Authentication
+* Approval Workflows
+* Notifications
+* Teams Integration
+* Email Alerts
+
+Version 1 should prioritize:
+
+* Stability
+* Simplicity
+* Clean UI
+* PostgreSQL persistence
+* Fast job submission
+* Excellent visibility into automation activity
+
+Treat the application as an internal automation control plane similar to PowerShell Universal, Rundeck, or ServiceNow Automation, but optimized specifically for desktop support operations.

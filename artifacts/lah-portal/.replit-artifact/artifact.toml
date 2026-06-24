@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "LAH Automation Portal"
+version = "1.0.0"
+id = "artifacts/lah-portal"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25558
+
+[services.development]
+run = "pnpm --filter @workspace/lah-portal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lah-portal", "run", "build" ]
+publicDir = "artifacts/lah-portal/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25558"
+BASE_PATH = "/"
