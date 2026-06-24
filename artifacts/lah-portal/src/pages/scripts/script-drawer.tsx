@@ -13,7 +13,7 @@ interface ScriptDrawerProps {
 
 export function ScriptDrawer({ scriptId, onClose, onRun }: ScriptDrawerProps) {
   const { data: script, isLoading } = useGetScript(scriptId || "", {
-    query: { enabled: !!scriptId }
+    query: { enabled: !!scriptId } as any
   });
 
   return (

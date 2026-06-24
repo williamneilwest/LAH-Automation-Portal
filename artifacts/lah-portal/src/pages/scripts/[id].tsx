@@ -190,11 +190,11 @@ export default function ScriptDetailPage() {
                 <div className="grid gap-3">
                   <div className="space-y-1">
                     <Label className="text-xs">Name</Label>
-                    <Input size={sm as any} className="h-8 text-sm" placeholder="Username" value={newVarName} onChange={e => setNewVarName(e.target.value)} />
+                    <Input className="h-8 text-sm" placeholder="Username" value={newVarName} onChange={e => setNewVarName(e.target.value)} />
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Default Value (Optional)</Label>
-                    <Input size={sm as any} className="h-8 text-sm" placeholder="jdoe" value={newVarDefault} onChange={e => setNewVarDefault(e.target.value)} />
+                    <Input className="h-8 text-sm" placeholder="jdoe" value={newVarDefault} onChange={e => setNewVarDefault(e.target.value)} />
                   </div>
                   <div className="flex items-center space-x-2">
                     <Checkbox id="required" checked={newVarRequired} onCheckedChange={(c) => setNewVarRequired(c as boolean)} />

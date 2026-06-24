@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 
 export function ScriptRunDialog({ scriptId, onClose }: { scriptId: string | null, onClose: () => void }) {
-  const { data: script } = useGetScript(scriptId || "", { query: { enabled: !!scriptId } });
+  const { data: script } = useGetScript(scriptId || "", { query: { enabled: !!scriptId } as any });
   const submitJob = useSubmitJob();
   const [params, setParams] = useState<Record<string, string>>({});
   const queryClient = useQueryClient();

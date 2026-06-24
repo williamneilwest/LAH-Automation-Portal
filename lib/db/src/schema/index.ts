@@ -5,3 +5,5 @@ export * from "./jobParameters";
 export * from "./jobResults";
 export * from "./auditLog";
 export * from "./runnerHeartbeat";
+export * from "./batchJobs";
+export * from "./batchJobTargets";

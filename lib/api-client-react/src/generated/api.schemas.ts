@@ -188,6 +188,108 @@ export interface AuditLogEntry {
   details?: string | null;
 }
 
+export type BatchRunStatus = typeof BatchRunStatus[keyof typeof BatchRunStatus];
+
+
+export const BatchRunStatus = {
+  Pending: 'Pending',
+  Running: 'Running',
+  Completed: 'Completed',
+  Failed: 'Failed',
+  Cancelled: 'Cancelled',
+} as const;
+
+export interface BatchRun {
+  id: string;
+  scriptId: string;
+  scriptName: string;
+  createdBy: string;
+  status: BatchRunStatus;
+  totalTargets: number;
+  completedTargets: number;
+  failedTargets: number;
+  stopOnFailure: boolean;
+  delaySeconds: number;
+  /** @nullable */
+  startedAt?: string | null;
+  /** @nullable */
+  finishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type BatchRunTargetStatus = typeof BatchRunTargetStatus[keyof typeof BatchRunTargetStatus];
+
+
+export const BatchRunTargetStatus = {
+  Pending: 'Pending',
+  Running: 'Running',
+  Completed: 'Completed',
+  Failed: 'Failed',
+  Skipped: 'Skipped',
+} as const;
+
+export interface BatchRunTarget {
+  id: string;
+  batchJobId: string;
+  computerName: string;
+  status: BatchRunTargetStatus;
+  /** @nullable */
+  jobId?: string | null;
+  /** @nullable */
+  output?: string | null;
+  /** @nullable */
+  error?: string | null;
+  /** @nullable */
+  startedAt?: string | null;
+  /** @nullable */
+  finishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type BatchRunDetailStatus = typeof BatchRunDetailStatus[keyof typeof BatchRunDetailStatus];
+
+
+export const BatchRunDetailStatus = {
+  Pending: 'Pending',
+  Running: 'Running',
+  Completed: 'Completed',
+  Failed: 'Failed',
+  Cancelled: 'Cancelled',
+} as const;
+
+export interface BatchRunDetail {
+  id: string;
+  scriptId: string;
+  scriptName: string;
+  createdBy: string;
+  status: BatchRunDetailStatus;
+  totalTargets: number;
+  completedTargets: number;
+  failedTargets: number;
+  stopOnFailure: boolean;
+  delaySeconds: number;
+  variables?: JobParameterInput[];
+  /** @nullable */
+  startedAt?: string | null;
+  /** @nullable */
+  finishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  targets: BatchRunTarget[];
+}
+
+export interface CreateBatchRunInput {
+  scriptId: string;
+  /** Raw textarea input — one computer name per line; server normalizes */
+  computerNamesRaw: string;
+  variables?: JobParameterInput[];
+  stopOnFailure?: boolean;
+  delaySeconds?: number;
+  createdBy?: string;
+}
+
 export type ListScriptsParams = {
 search?: string;
 category?: string;
@@ -205,6 +307,11 @@ offset?: number;
 
 export type GetRecentJobsParams = {
 limit?: number;
+};
+
+export type ListBatchRunsParams = {
+limit?: number;
+offset?: number;
 };
 
 export type ListAuditLogParams = {

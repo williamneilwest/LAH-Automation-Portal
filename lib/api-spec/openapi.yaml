@@ -18,6 +18,8 @@ tags:
     description: Dashboard statistics and overview
   - name: system
     description: System health and status
+  - name: batch-runs
+    description: Batch run management
 
 paths:
   /healthz:
@@ -374,6 +376,91 @@ paths:
               schema:
                 $ref: "#/components/schemas/SystemHealth"
 
+  /batch-runs:
+    get:
+      operationId: listBatchRuns
+      tags: [batch-runs]
+      summary: List batch runs
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of batch runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BatchRun"
+    post:
+      operationId: createBatchRun
+      tags: [batch-runs]
+      summary: Create a new batch run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBatchRunInput"
+      responses:
+        "201":
+          description: Batch run created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchRunDetail"
+        "400":
+          description: Validation error
+        "404":
+          description: Script not found or inactive
+
+  /batch-runs/{id}:
+    get:
+      operationId: getBatchRun
+      tags: [batch-runs]
+      summary: Get batch run detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Batch run detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchRunDetail"
+        "404":
+          description: Not found
+
+  /batch-runs/{id}/cancel:
+    post:
+      operationId: cancelBatchRun
+      tags: [batch-runs]
+      summary: Cancel a pending or running batch run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cancelled batch run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchRun"
+        "404":
+          description: Not found
+        "409":
+          description: Cannot cancel in current state
+
   /audit-log:
     get:
       operationId: listAuditLog
@@ -697,3 +784,127 @@ components:
           type: string
         details:
           type: ["string", "null"]
+
+    BatchRun:
+      type: object
+      required: [id, scriptId, scriptName, createdBy, status, totalTargets, completedTargets, failedTargets, stopOnFailure, delaySeconds, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        scriptId:
+          type: string
+        scriptName:
+          type: string
+        createdBy:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Running, Completed, Failed, Cancelled]
+        totalTargets:
+          type: integer
+        completedTargets:
+          type: integer
+        failedTargets:
+          type: integer
+        stopOnFailure:
+          type: boolean
+        delaySeconds:
+          type: integer
+        startedAt:
+          type: ["string", "null"]
+        finishedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BatchRunTarget:
+      type: object
+      required: [id, batchJobId, computerName, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        batchJobId:
+          type: string
+        computerName:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Running, Completed, Failed, Skipped]
+        jobId:
+          type: ["string", "null"]
+        output:
+          type: ["string", "null"]
+        error:
+          type: ["string", "null"]
+        startedAt:
+          type: ["string", "null"]
+        finishedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BatchRunDetail:
+      type: object
+      required: [id, scriptId, scriptName, createdBy, status, totalTargets, completedTargets, failedTargets, stopOnFailure, delaySeconds, createdAt, updatedAt, targets]
+      properties:
+        id:
+          type: string
+        scriptId:
+          type: string
+        scriptName:
+          type: string
+        createdBy:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Running, Completed, Failed, Cancelled]
+        totalTargets:
+          type: integer
+        completedTargets:
+          type: integer
+        failedTargets:
+          type: integer
+        stopOnFailure:
+          type: boolean
+        delaySeconds:
+          type: integer
+        variables:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobParameterInput"
+        startedAt:
+          type: ["string", "null"]
+        finishedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        targets:
+          type: array
+          items:
+            $ref: "#/components/schemas/BatchRunTarget"
+
+    CreateBatchRunInput:
+      type: object
+      required: [scriptId, computerNamesRaw]
+      properties:
+        scriptId:
+          type: string
+        computerNamesRaw:
+          type: string
+          description: "Raw textarea input — one computer name per line; server normalizes"
+        variables:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobParameterInput"
+        stopOnFailure:
+          type: boolean
+        delaySeconds:
+          type: integer
+        createdBy:
+          type: string

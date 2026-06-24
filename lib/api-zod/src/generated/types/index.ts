@@ -7,6 +7,13 @@
  */
 
 export * from './auditLogEntry';
+export * from './batchRun';
+export * from './batchRunDetail';
+export * from './batchRunDetailStatus';
+export * from './batchRunStatus';
+export * from './batchRunTarget';
+export * from './batchRunTargetStatus';
+export * from './createBatchRunInput';
 export * from './dashboardStats';
 export * from './getRecentJobsParams';
 export * from './healthStatus';
@@ -19,6 +26,7 @@ export * from './jobParameterInput';
 export * from './jobResult';
 export * from './jobStatus';
 export * from './listAuditLogParams';
+export * from './listBatchRunsParams';
 export * from './listJobsParams';
 export * from './listScriptsParams';
 export * from './script';

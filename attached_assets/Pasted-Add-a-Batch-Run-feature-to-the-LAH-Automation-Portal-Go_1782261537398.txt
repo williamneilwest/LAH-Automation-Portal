@@ -1,0 +1,133 @@
+Add a Batch Run feature to the LAH Automation Portal.
+
+Goal:
+Allow a technician to select a script, enter one or more computer names, run the selected script against each computer back-to-back, and display the output for every target.
+
+Requirements:
+
+1. Add a new navigation section called Batch Runs.
+
+2. UI:
+- Script selector using existing active scripts.
+- Textarea for computer names, one per line.
+- Normalize input:
+  - trim whitespace
+  - remove blank lines
+  - uppercase computer names
+  - de-duplicate names
+- Optional variables area using the selected script’s variables.
+- Options:
+  - Stop batch on first failure: boolean
+  - Delay between targets in seconds, default 0
+- Submit button: Create Batch Run.
+
+3. Database:
+Create batch_jobs table:
+- id
+- script_id
+- created_by
+- status: Pending, Running, Completed, Failed, Cancelled
+- total_targets
+- completed_targets
+- failed_targets
+- stop_on_failure
+- delay_seconds
+- started_at
+- finished_at
+- created_at
+- updated_at
+
+Create batch_job_targets table:
+- id
+- batch_job_id
+- computer_name
+- status: Pending, Running, Completed, Failed, Skipped
+- job_id nullable, referencing existing jobs table
+- output nullable
+- error nullable
+- started_at
+- finished_at
+- created_at
+- updated_at
+
+4. Backend:
+Add endpoints:
+- GET /api/batch-runs
+- GET /api/batch-runs/:id
+- POST /api/batch-runs
+- POST /api/batch-runs/:id/cancel
+
+POST /api/batch-runs should:
+- validate script exists and is active
+- parse and normalize computer names
+- create one batch_jobs record
+- create one batch_job_targets record per computer
+- store shared variables
+- return batch id
+
+5. Runner behavior:
+Extend the existing Script Runner polling logic so it can process batch targets sequentially.
+
+When a batch is Pending:
+- mark batch Running
+- take the next Pending target
+- create or execute an existing standard job for that target
+- inject ComputerName into job variables
+- wait for result
+- save output/error to batch_job_targets
+- update counts on batch_jobs
+- continue to next target
+- if stop_on_failure is true and a target fails, mark remaining targets Skipped and mark batch Failed
+- otherwise continue until all targets are done
+- mark batch Completed if all completed
+- mark batch Failed if one or more failed
+
+6. UI Details:
+Batch Runs list should show:
+- created time
+- script name
+- status
+- completed / total
+- failed count
+
+Batch Run detail page should show:
+- progress summary
+- table of targets
+- computer name
+- status
+- started
+- finished
+- output preview
+- button to expand full output
+- button to copy output
+- button to export all results
+
+7. Output:
+Add export buttons:
+- Export CSV
+- Export TXT
+
+CSV columns:
+batch_id, computer_name, status, output, error, started_at, finished_at
+
+TXT format:
+=== COMPUTER: LAHD12345 ===
+STATUS: Completed
+OUTPUT:
+...
+
+8. Security / audit:
+- Log creation of batch run
+- Log each target completion/failure
+- Do not expose raw PowerShell editing from this screen
+- Use existing script permissions
+- Only allow users who can run the selected script to create batch runs
+
+9. Make the implementation consistent with the existing app architecture, routes, services, database style, and UI components.
+
+10. Add basic tests for:
+- computer name parsing
+- duplicate removal
+- batch creation
+- stop-on-failure behavior
+- output export formatting

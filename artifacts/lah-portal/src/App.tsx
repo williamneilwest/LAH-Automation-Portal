@@ -14,6 +14,9 @@ import JobsPage from "@/pages/jobs";
 import AdToolsPage from "@/pages/ad-tools";
 import HistoryPage from "@/pages/history";
 import SettingsPage from "@/pages/settings";
+import BatchRunsPage from "@/pages/batch-runs/index";
+import NewBatchRunPage from "@/pages/batch-runs/new";
+import BatchRunDetailPage from "@/pages/batch-runs/[id]";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +31,9 @@ function Router() {
         <Route path="/ad-tools" component={AdToolsPage} />
         <Route path="/jobs" component={JobsPage} />
         <Route path="/history" component={HistoryPage} />
+        <Route path="/batch-runs/new" component={NewBatchRunPage} />
+        <Route path="/batch-runs/:id" component={BatchRunDetailPage} />
+        <Route path="/batch-runs" component={BatchRunsPage} />
         <Route path="/settings" component={SettingsPage} />
         <Route component={NotFound} />
       </Switch>

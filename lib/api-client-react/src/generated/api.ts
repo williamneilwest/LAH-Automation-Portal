@@ -21,6 +21,9 @@ import type {
 
 import type {
   AuditLogEntry,
+  BatchRun,
+  BatchRunDetail,
+  CreateBatchRunInput,
   DashboardStats,
   GetRecentJobsParams,
   HealthStatus,
@@ -29,6 +32,7 @@ import type {
   JobInput,
   JobResult,
   ListAuditLogParams,
+  ListBatchRunsParams,
   ListJobsParams,
   ListScriptsParams,
   Script,
@@ -1409,6 +1413,308 @@ export function useGetSystemHealth<TData = Awaited<ReturnType<typeof getSystemHe
 
 
 
+
+export const getListBatchRunsUrl = (params?: ListBatchRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/batch-runs?${stringifiedParams}` : `/api/batch-runs`
+}
+
+/**
+ * @summary List batch runs
+ */
+export const listBatchRuns = async (params?: ListBatchRunsParams, options?: RequestInit): Promise<BatchRun[]> => {
+
+  return customFetch<BatchRun[]>(getListBatchRunsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBatchRunsQueryKey = (params?: ListBatchRunsParams,) => {
+    return [
+    `/api/batch-runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListBatchRunsQueryOptions = <TData = Awaited<ReturnType<typeof listBatchRuns>>, TError = ErrorType<unknown>>(params?: ListBatchRunsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBatchRuns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBatchRunsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBatchRuns>>> = ({ signal }) => listBatchRuns(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBatchRuns>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListBatchRunsQueryResult = NonNullable<Awaited<ReturnType<typeof listBatchRuns>>>
+export type ListBatchRunsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List batch runs
+ */
+
+export function useListBatchRuns<TData = Awaited<ReturnType<typeof listBatchRuns>>, TError = ErrorType<unknown>>(
+ params?: ListBatchRunsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBatchRuns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListBatchRunsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateBatchRunUrl = () => {
+
+
+
+
+  return `/api/batch-runs`
+}
+
+/**
+ * @summary Create a new batch run
+ */
+export const createBatchRun = async (createBatchRunInput: CreateBatchRunInput, options?: RequestInit): Promise<BatchRunDetail> => {
+
+  return customFetch<BatchRunDetail>(getCreateBatchRunUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      createBatchRunInput,)
+  }
+);}
+
+
+
+
+export const getCreateBatchRunMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBatchRun>>, TError,{data: BodyType<CreateBatchRunInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createBatchRun>>, TError,{data: BodyType<CreateBatchRunInput>}, TContext> => {
+
+const mutationKey = ['createBatchRun'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBatchRun>>, {data: BodyType<CreateBatchRunInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createBatchRun(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateBatchRunMutationResult = NonNullable<Awaited<ReturnType<typeof createBatchRun>>>
+    export type CreateBatchRunMutationBody = BodyType<CreateBatchRunInput>
+    export type CreateBatchRunMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a new batch run
+ */
+export const useCreateBatchRun = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBatchRun>>, TError,{data: BodyType<CreateBatchRunInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createBatchRun>>,
+        TError,
+        {data: BodyType<CreateBatchRunInput>},
+        TContext
+      > => {
+      return useMutation(getCreateBatchRunMutationOptions(options));
+    }
+
+export const getGetBatchRunUrl = (id: string,) => {
+
+
+
+
+  return `/api/batch-runs/${id}`
+}
+
+/**
+ * @summary Get batch run detail
+ */
+export const getBatchRun = async (id: string, options?: RequestInit): Promise<BatchRunDetail> => {
+
+  return customFetch<BatchRunDetail>(getGetBatchRunUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBatchRunQueryKey = (id: string,) => {
+    return [
+    `/api/batch-runs/${id}`
+    ] as const;
+    }
+
+
+export const getGetBatchRunQueryOptions = <TData = Awaited<ReturnType<typeof getBatchRun>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBatchRun>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBatchRunQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBatchRun>>> = ({ signal }) => getBatchRun(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBatchRun>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBatchRunQueryResult = NonNullable<Awaited<ReturnType<typeof getBatchRun>>>
+export type GetBatchRunQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get batch run detail
+ */
+
+export function useGetBatchRun<TData = Awaited<ReturnType<typeof getBatchRun>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBatchRun>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBatchRunQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCancelBatchRunUrl = (id: string,) => {
+
+
+
+
+  return `/api/batch-runs/${id}/cancel`
+}
+
+/**
+ * @summary Cancel a pending or running batch run
+ */
+export const cancelBatchRun = async (id: string, options?: RequestInit): Promise<BatchRun> => {
+
+  return customFetch<BatchRun>(getCancelBatchRunUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getCancelBatchRunMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelBatchRun>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelBatchRun>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['cancelBatchRun'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelBatchRun>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  cancelBatchRun(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelBatchRunMutationResult = NonNullable<Awaited<ReturnType<typeof cancelBatchRun>>>
+
+    export type CancelBatchRunMutationError = ErrorType<void>
+
+    /**
+ * @summary Cancel a pending or running batch run
+ */
+export const useCancelBatchRun = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelBatchRun>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelBatchRun>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getCancelBatchRunMutationOptions(options));
+    }
 
 export const getListAuditLogUrl = (params?: ListAuditLogParams,) => {
   const normalizedParams = new URLSearchParams();

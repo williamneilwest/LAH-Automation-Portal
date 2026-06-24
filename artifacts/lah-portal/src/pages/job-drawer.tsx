@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Terminal, AlertCircle } from "lucide-react";
 
 export function JobDrawer({ jobId, onClose }: { jobId: string | null, onClose: () => void }) {
-  const { data: job, isLoading } = useGetJob(jobId || "", { query: { enabled: !!jobId, refetchInterval: 5000 } });
+  const { data: job, isLoading } = useGetJob(jobId || "", { query: { enabled: !!jobId, refetchInterval: 5000 } as any });
   
   return (
     <Sheet open={!!jobId} onOpenChange={(o) => !o && onClose()}>

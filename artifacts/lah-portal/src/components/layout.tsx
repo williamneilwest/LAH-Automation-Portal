@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useTheme } from "next-themes";
-import { LayoutDashboard, Terminal, Wrench, Activity, Clock, Settings, Moon, Sun } from "lucide-react";
+import { LayoutDashboard, Terminal, Wrench, Activity, Clock, Settings, Moon, Sun, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,7 @@ const navigation = [
   { name: "Script Library", href: "/scripts", icon: Terminal },
   { name: "AD Tools", href: "/ad-tools", icon: Wrench },
   { name: "Jobs", href: "/jobs", icon: Activity },
+  { name: "Batch Runs", href: "/batch-runs", icon: Layers },
   { name: "History", href: "/history", icon: Clock },
   { name: "Settings", href: "/settings", icon: Settings },
 ];

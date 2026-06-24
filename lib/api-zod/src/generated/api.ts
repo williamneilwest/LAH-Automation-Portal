@@ -334,6 +334,116 @@ export const GetSystemHealthResponse = zod.object({
 
 
 /**
+ * @summary List batch runs
+ */
+export const ListBatchRunsQueryParams = zod.object({
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
+})
+
+export const ListBatchRunsResponseItem = zod.object({
+  "id": zod.string(),
+  "scriptId": zod.string(),
+  "scriptName": zod.string(),
+  "createdBy": zod.string(),
+  "status": zod.enum(['Pending', 'Running', 'Completed', 'Failed', 'Cancelled']),
+  "totalTargets": zod.number(),
+  "completedTargets": zod.number(),
+  "failedTargets": zod.number(),
+  "stopOnFailure": zod.boolean(),
+  "delaySeconds": zod.number(),
+  "startedAt": zod.string().nullish(),
+  "finishedAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListBatchRunsResponse = zod.array(ListBatchRunsResponseItem)
+
+
+/**
+ * @summary Create a new batch run
+ */
+export const CreateBatchRunBody = zod.object({
+  "scriptId": zod.string(),
+  "computerNamesRaw": zod.string().describe('Raw textarea input — one computer name per line; server normalizes'),
+  "variables": zod.array(zod.object({
+  "parameterName": zod.string(),
+  "parameterValue": zod.string()
+})).optional(),
+  "stopOnFailure": zod.boolean().optional(),
+  "delaySeconds": zod.number().optional(),
+  "createdBy": zod.string().optional()
+})
+
+
+/**
+ * @summary Get batch run detail
+ */
+export const GetBatchRunParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetBatchRunResponse = zod.object({
+  "id": zod.string(),
+  "scriptId": zod.string(),
+  "scriptName": zod.string(),
+  "createdBy": zod.string(),
+  "status": zod.enum(['Pending', 'Running', 'Completed', 'Failed', 'Cancelled']),
+  "totalTargets": zod.number(),
+  "completedTargets": zod.number(),
+  "failedTargets": zod.number(),
+  "stopOnFailure": zod.boolean(),
+  "delaySeconds": zod.number(),
+  "variables": zod.array(zod.object({
+  "parameterName": zod.string(),
+  "parameterValue": zod.string()
+})).optional(),
+  "startedAt": zod.string().nullish(),
+  "finishedAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "targets": zod.array(zod.object({
+  "id": zod.string(),
+  "batchJobId": zod.string(),
+  "computerName": zod.string(),
+  "status": zod.enum(['Pending', 'Running', 'Completed', 'Failed', 'Skipped']),
+  "jobId": zod.string().nullish(),
+  "output": zod.string().nullish(),
+  "error": zod.string().nullish(),
+  "startedAt": zod.string().nullish(),
+  "finishedAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Cancel a pending or running batch run
+ */
+export const CancelBatchRunParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const CancelBatchRunResponse = zod.object({
+  "id": zod.string(),
+  "scriptId": zod.string(),
+  "scriptName": zod.string(),
+  "createdBy": zod.string(),
+  "status": zod.enum(['Pending', 'Running', 'Completed', 'Failed', 'Cancelled']),
+  "totalTargets": zod.number(),
+  "completedTargets": zod.number(),
+  "failedTargets": zod.number(),
+  "stopOnFailure": zod.boolean(),
+  "delaySeconds": zod.number(),
+  "startedAt": zod.string().nullish(),
+  "finishedAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
  * @summary Get audit log entries
  */
 export const ListAuditLogQueryParams = zod.object({
