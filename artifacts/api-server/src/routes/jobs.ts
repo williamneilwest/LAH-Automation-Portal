@@ -11,6 +11,17 @@ import {
 
 const router: IRouter = Router();
 
+router.delete("/jobs", async (req, res): Promise<void> => {
+  const deleted = await db.delete(jobsTable);
+  await db.insert(auditLogTable).values({
+    action: "clear_job_history",
+    entityType: "job",
+    entityId: "all",
+    details: JSON.stringify({ deleted: deleted.rowCount ?? 0 }),
+  });
+  res.json({ deleted: deleted.rowCount ?? 0 });
+});
+
 router.get("/jobs", async (req, res): Promise<void> => {
   const parsed = ListJobsQueryParams.safeParse(req.query);
   if (!parsed.success) {

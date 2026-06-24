@@ -203,6 +203,14 @@ export const ListJobsResponse = zod.array(ListJobsResponseItem)
 
 
 /**
+ * @summary Delete all job history
+ */
+export const ClearJobHistoryResponse = zod.object({
+  "deleted": zod.number()
+})
+
+
+/**
  * @summary Submit a new job
  */
 export const SubmitJobBody = zod.object({

@@ -23,6 +23,7 @@ import type {
   AuditLogEntry,
   BatchRun,
   BatchRunDetail,
+  ClearJobHistory200,
   CreateBatchRunInput,
   DashboardStats,
   GetRecentJobsParams,
@@ -880,6 +881,76 @@ export function useListJobs<TData = Awaited<ReturnType<typeof listJobs>>, TError
 
 
 
+
+export const getClearJobHistoryUrl = () => {
+
+
+
+
+  return `/api/jobs`
+}
+
+/**
+ * @summary Delete all job history
+ */
+export const clearJobHistory = async ( options?: RequestInit): Promise<ClearJobHistory200> => {
+
+  return customFetch<ClearJobHistory200>(getClearJobHistoryUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getClearJobHistoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearJobHistory>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearJobHistory>>, TError,void, TContext> => {
+
+const mutationKey = ['clearJobHistory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearJobHistory>>, void> = () => {
+
+
+          return  clearJobHistory(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearJobHistoryMutationResult = NonNullable<Awaited<ReturnType<typeof clearJobHistory>>>
+
+    export type ClearJobHistoryMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete all job history
+ */
+export const useClearJobHistory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearJobHistory>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof clearJobHistory>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getClearJobHistoryMutationOptions(options));
+    }
 
 export const getSubmitJobUrl = () => {
 

@@ -251,6 +251,22 @@ paths:
                 items:
                   $ref: "#/components/schemas/Job"
 
+    delete:
+      operationId: clearJobHistory
+      tags: [jobs]
+      summary: Delete all job history
+      responses:
+        "200":
+          description: Number of records deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted:
+                    type: integer
+
     post:
       operationId: submitJob
       tags: [jobs]

@@ -1,15 +1,31 @@
 import { useState } from "react";
-import { useListJobs } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useListJobs, useClearJobHistory } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Download } from "lucide-react";
+import { Eye, Download, Trash2 } from "lucide-react";
 import { JobDrawer } from "./job-drawer";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 export default function HistoryPage() {
   const { data: jobs, isLoading } = useListJobs({});
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const clearHistory = useClearJobHistory();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -44,6 +60,23 @@ export default function HistoryPage() {
     document.body.removeChild(link);
   };
 
+  const handleClearHistory = () => {
+    clearHistory.mutate(undefined, {
+      onSuccess: (data) => {
+        queryClient.invalidateQueries();
+        toast({
+          title: "History cleared",
+          description: `${data.deleted} job record${data.deleted === 1 ? "" : "s"} deleted.`,
+        });
+        setConfirmOpen(false);
+      },
+      onError: () => {
+        toast({ title: "Error", description: "Failed to clear history.", variant: "destructive" });
+        setConfirmOpen(false);
+      },
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -51,9 +84,18 @@ export default function HistoryPage() {
           <h1 className="text-3xl font-bold tracking-tight">Job History</h1>
           <p className="text-muted-foreground mt-1">Review past job executions and their outputs.</p>
         </div>
-        <Button variant="outline" onClick={exportCSV} disabled={!jobs || jobs.length === 0}>
-          <Download className="mr-2 h-4 w-4" /> Export CSV
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportCSV} disabled={!jobs || jobs.length === 0}>
+            <Download className="mr-2 h-4 w-4" /> Export CSV
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={() => setConfirmOpen(true)}
+            disabled={!jobs || jobs.length === 0}
+          >
+            <Trash2 className="mr-2 h-4 w-4" /> Clear History
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -99,10 +141,31 @@ export default function HistoryPage() {
         </CardContent>
       </Card>
 
-      <JobDrawer 
-        jobId={selectedJobId} 
-        onClose={() => setSelectedJobId(null)} 
+      <JobDrawer
+        jobId={selectedJobId}
+        onClose={() => setSelectedJobId(null)}
       />
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Clear all job history?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete all {jobs?.length ?? 0} job record{jobs?.length === 1 ? "" : "s"} including their parameters, results, and outputs. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleClearHistory}
+              disabled={clearHistory.isPending}
+            >
+              {clearHistory.isPending ? "Clearing…" : "Yes, clear history"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

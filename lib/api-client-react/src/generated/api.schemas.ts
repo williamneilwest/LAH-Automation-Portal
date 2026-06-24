@@ -305,6 +305,10 @@ limit?: number;
 offset?: number;
 };
 
+export type ClearJobHistory200 = {
+  deleted: number;
+};
+
 export type GetRecentJobsParams = {
 limit?: number;
 };

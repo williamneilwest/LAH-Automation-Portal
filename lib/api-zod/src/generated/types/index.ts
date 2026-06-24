@@ -13,6 +13,7 @@ export * from './batchRunDetailStatus';
 export * from './batchRunStatus';
 export * from './batchRunTarget';
 export * from './batchRunTargetStatus';
+export * from './clearJobHistory200';
 export * from './createBatchRunInput';
 export * from './dashboardStats';
 export * from './getRecentJobsParams';
